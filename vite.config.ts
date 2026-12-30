@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
     build: {
         ssr: 'src/get-invoices.ts',
-        target: 'node22',
+        target: 'node20',
         outDir: 'dist',
     },
     ssr: {

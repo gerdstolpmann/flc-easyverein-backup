@@ -20,3 +20,8 @@ jobs:
       # Typprüfung und vite-Build
       - run: npm run build
       - run: npm test
+      # Das gebaute Skript mit der Node-Version des Produktivsystems starten
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20.19.2
+      - run: node test/smoke.mjs

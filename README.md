@@ -6,7 +6,8 @@ Siehe [Spezifikation](doc/Spezifikation.md) und
 
 ## Bauen
 
-Benötigt wird Node.js ab Version 22.12.
+Zum Bauen und Testen wird Node.js ab Version 22.12 benötigt. Das fertige Skript
+läuft ab Version 20.19.
 
 ```bash
 npm ci
@@ -18,7 +19,8 @@ npm run build
 Ausführen wird nur Node.js benötigt. Nur die Typen prüfen:
 `npm run typecheck`.
 
-Tests ausführen: `npm test`.
+Tests ausführen: `npm test`. Mit `npm run smoke` wird das gebaute Skript gegen
+einen lokalen Server gestartet; das geht auch mit Node.js 20.
 
 ## Konfigurieren
 
