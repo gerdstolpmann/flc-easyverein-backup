@@ -1,5 +1,9 @@
 node_modules/
 dist/
 
-# gesicherte Daten
+# lokale Konfiguration, Token, Logs und gesicherte Daten
+/config.json
+/token.txt
+/log/
+/data/
 /Rechnungen/

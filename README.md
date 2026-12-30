@@ -18,13 +18,37 @@ npm run build
 Ausführen wird nur Node.js benötigt. Nur die Typen prüfen:
 `npm run typecheck`.
 
+Tests ausführen: `npm test`.
+
+## Konfigurieren
+
+`config.example.json` nach `config.json` kopieren und anpassen:
+
+ - `token`: Datei, die nur das API-Token enthält
+ - `data`: Verzeichnis für die gesicherten Daten
+ - `log`: Verzeichnis für die Log-Datei `backup.log`
+
+Relative Pfade beziehen sich auf das Verzeichnis der Konfigurationsdatei. Die
+Verzeichnisse werden bei Bedarf angelegt. Die Token-Datei sollte nur für den
+ausführenden Benutzer lesbar sein (`chmod 600`).
+
 ## Ausführen
 
 ```bash
-node dist/get-invoices.js
+node dist/get-invoices.js /pfad/zu/config.json
 ```
 
-Vorläufig (bis es die Konfigurationsdatei gibt) sind API-Token, Startjahr und
-Zielverzeichnis in `main()` in `src/get-invoices.ts` fest eingetragen. Die
-Belege landen in `Rechnungen/$jahr/` relativ zum aktuellen Verzeichnis; die
-Jahresverzeichnisse müssen bereits existieren.
+Ohne Argument wird `config.json` im aktuellen Verzeichnis gelesen. Gesichert
+werden die Belege ab dem 1. Januar des vorherigen Kalenderjahres, und zwar nach
+`$data/$jahr/`.
+
+Meldungen stehen nur in der Log-Datei. Bei einem fatalen Fehler wird er
+zusätzlich auf stderr ausgegeben und der Exit-Code ist 1, so dass cron eine
+E-Mail schickt. Beispiel für die crontab:
+
+```
+17 3 * * * node /opt/flc-easyverein-backup/dist/get-invoices.js /opt/flc-easyverein-backup/config.json
+```
+
+Eine Vorlage für die Rotation der Log-Datei ist
+[doc/logrotate.example](doc/logrotate.example).

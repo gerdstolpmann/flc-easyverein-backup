@@ -1,0 +1,11 @@
+# Nach /etc/logrotate.d/flc-easyverein-backup kopieren und den Pfad anpassen.
+# Das Skript öffnet die Datei für jede Meldung neu, daher sind weder
+# copytruncate noch postrotate nötig.
+/opt/flc-easyverein-backup/log/backup.log {
+    monthly
+    rotate 12
+    compress
+    missingok
+    notifempty
+    nocreate
+}

@@ -17,6 +17,12 @@ nicht in github eingecheckt wird. Hier wird gesetzt:
  - Datenverzeichnis $data zum Speichern der Back-Up-Daten
  - Logverzeichnis $log für die Meldungen
 
+Die Konfigurationsdatei ist eine JSON-Datei mit den Feldern `token`, `data`
+und `log` (siehe `config.example.json`). Relative Pfade beziehen sich auf das
+Verzeichnis der Konfigurationsdatei. Die Datei $token enthält nur das Token
+als Text. Die Meldungen stehen in $log/backup.log; die Rotation übernimmt
+logrotate (siehe `doc/logrotate.example`).
+
 Das API-Token von easyVerein läuft regelmäßig ab. Per API kann man es
 allerdings erneuern. Dies soll automatisch geschehen wenn nötig.
 Das aktualisierte API-Token wird dann die in der Konfigurationsdatei

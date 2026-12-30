@@ -19,5 +19,4 @@ jobs:
       - run: npm ci
       # Typprüfung und vite-Build
       - run: npm run build
-      # Wird übersprungen, solange package.json kein "test"-Skript enthält.
-      - run: npm test --if-present
+      - run: npm test
