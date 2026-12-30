@@ -37,13 +37,3 @@ export async function read_config(filename: string): Promise<Config> {
              log: get_path("log")
            };
 }
-
-export async function read_token(filename: string): Promise<string> {
-    let token = (await fs.readFile(filename, "utf8")).trim();
-    // Hier prüfen, denn fetch würde ein ungültiges Token in seiner
-    // Fehlermeldung ausgeben. Das Token darf nicht ins Log gelangen.
-    if (!/^[\x21-\x7e]+$/.test(token)) {
-        throw new Error(`token file ${filename} is empty or contains invalid characters`);
-    }
-    return token;
-}

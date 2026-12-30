@@ -32,6 +32,19 @@ Relative Pfade beziehen sich auf das Verzeichnis der Konfigurationsdatei. Die
 Verzeichnisse werden bei Bedarf angelegt. Die Token-Datei sollte nur für den
 ausführenden Benutzer lesbar sein (`chmod 600`).
 
+### API-Token
+
+Ein Token gilt 30 Tage. Das Skript erneuert es automatisch nach etwa 15 Tagen
+und schreibt es in die Token-Datei, die daher beschreibbar sein muss. Zu
+beachten ist:
+
+ - Das alte Token wird bei der Erneuerung sofort ungültig. Das Token darf daher
+   nur an einer Stelle benutzt werden, nicht auf einem zweiten Rechner oder in
+   einem anderen Programm.
+ - Läuft das Skript länger als etwa zwei Wochen nicht, kann das Token
+   ablaufen. Das Skript bricht dann mit `status=401` ab, und in easyVerein muss
+   ein neues Token angelegt und in die Token-Datei geschrieben werden.
+
 ## Ausführen
 
 ```bash

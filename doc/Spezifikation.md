@@ -24,7 +24,9 @@ als Text. Die Meldungen stehen in $log/backup.log; die Rotation übernimmt
 logrotate (siehe `doc/logrotate.example`).
 
 Das API-Token von easyVerein läuft regelmäßig ab. Per API kann man es
-allerdings erneuern. Dies soll automatisch geschehen wenn nötig.
+allerdings erneuern. Dies soll automatisch geschehen wenn nötig: das Skript
+fragt bei jedem Aufruf zuerst den Endpunkt `refresh-token`, der nach der Hälfte
+der Gültigkeit ein neues Token liefert und sonst das aktuelle.
 Das aktualisierte API-Token wird dann die in der Konfigurationsdatei
 genannte Datei $token geschrieben.
 
