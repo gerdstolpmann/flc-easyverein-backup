@@ -1,0 +1,94 @@
+# Back-Up des easyVerein-Finanzmoduls
+
+## Ausführungsumgebung
+
+Es soll ein Skript sein, das automatisch durch einen cron-Job aufgerufen
+wird. Meldungen werden in eine Log-Datei geschrieben, die regelmäßig
+rotiert wird. In der Regel ist stdout/stderr leer - außer bei fatalem
+Abbruch (in diesem Fall wird cron eine E-Mail schicken).
+
+Auch bei erfolgreichem Abschluss der Sicherung soll eine Zeile in die
+Log-Datei geschrieben werden.
+
+Es gibt eine Konfigurationsdatei, die vom Skript getrennt ist, und die
+nicht in github eingecheckt wird. Hier wird gesetzt:
+
+ - Die Datei $token mit dem aktuellen API-Token
+ - Datenverzeichnis $data zum Speichern der Back-Up-Daten
+ - Logverzeichnis $log für die Meldungen
+
+Das API-Token von easyVerein läuft regelmäßig ab. Per API kann man es
+allerdings erneuern. Dies soll automatisch geschehen wenn nötig.
+Das aktualisierte API-Token wird dann die in der Konfigurationsdatei
+genannte Datei $token geschrieben.
+
+## Umfang der Datensicherung
+
+Bei einem Aufruf werden nur Daten aus dem aktuellen Kalenderjahr und dem
+vorherigen Kalenderjahr gesichert. Ältere Daten werden ignoriert.
+
+## Allgemeine Daten
+
+$data/Kontenplan.json: der aktuelle Kontenplan mit:
+ - Buchungskontonummer
+ - Buchungskontoname
+ - ob das Konto händisch hinzugefügt worden ist
+ - Standard-Sphäre
+
+$data/Bankkonten.json: die hinterlegten Bankkonten mit:
+ - Name
+ - verbundene Buchungskontonummer
+ - Startsaldo
+ - ggf. IBAN, wenn mit einem echten Bankkonto gekoppelt
+
+$data/Projekte.json: die hinterlegten Projekte mit:
+ - Name
+ - Kurzname
+
+## Belege
+
+$data/$jahr/$nummer.json: Belegdaten für den Beleg $nummer im $jahr
+ - Nummer
+ - Art (Ausgabe, Umsatz usw) (`kind`)
+ - ob hochgeladenes Belegbild (`is_receipt`)
+ - Beschreibung
+ - Schlusstext
+ - Belegzeilen (jeweils mit Titel/Beschreibung/Betrag)
+ - Gesamtbetrag (immer Absolutwert)
+ - ID der zugeordneten Adresse
+ - Text der zugeordneten Adresse (`receiver`)
+
+$data/$jahr/$nummer-Bild.{pdf,jpeg}: das Belegbild (kann ggf. fehlen)
+
+Entwürfe werden nicht gespeichert (`is_draft`). Belege können in easyVerein
+nicht mehr verändert werden, sobald der Entwurfsmodus verlassen wird.
+Daher müssen sie auch nicht noch einmal heruntergeladen werden, wenn sie
+bereits existieren.
+
+## Buchungen
+
+$data/$jahr/Buchungen.csv: Alle Buchungen die in dieses Jahr Fallen. Die
+Spalten sind:
+ - Bankkonto
+ - Buchungskonto
+ - Betrag (kann negativ sein)
+ - Projekt-Kurzname
+ - Sphärennummer
+ - Buchungstext
+ - Gegenkonto-Name
+ - Transaktionsnummer
+ - Liste der zugeordneten Belege
+
+## Adressen
+
+$data/Adressen/$id.json: alle Adressangaben zu dieser ID
+
+## Was nicht gesichert wird
+
+Es wird nicht gesichert:
+ - Buchungen ohne Konto und ohne zugeordnete Belege
+ - Belege, die noch Entwürfe sind
+ - Belege und Buchungen im Papierkorb
+ - Belegbilder von gelöschten Belegen
+
+ 
