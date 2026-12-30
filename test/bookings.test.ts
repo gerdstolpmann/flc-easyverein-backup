@@ -7,7 +7,7 @@ import { save_master_data } from '../src/master_data';
 import { make_invoice } from './make_invoice';
 
 const API = "https://easyverein.com/api/v3.0";
-const BOOKINGS = API + "/booking?date_gt=2024-12-31&limit=100";
+const BOOKINGS = API + "/booking?date__gt=2024-12-31&limit=100";
 
 let root: string;
 let responses: Record<string, unknown>;
@@ -29,7 +29,7 @@ function booking(fields: Partial<Booking>): Booking {
 beforeEach(async () => {
     root = await fs.mkdtemp(path.join(os.tmpdir(), "easyverein-"));
     responses = {
-        [API + "/billing-account?skr=42&number_gte=10000&number_lte=99999&limit=100"]: list(
+        [API + "/billing-account?skr=42&number__gte=10000&number__lte=99999&limit=100"]: list(
             { id: 21, org: API + "/organization/1", delete_after_date: null, name: "Eigenes", number: 42001, default_sphere: 4 },
             { id: 20, org: null, delete_after_date: null, name: "Erlöse", number: 42000, default_sphere: null },
             { id: 22, org: API + "/organization/1", delete_after_date: "2027-01-01", name: "Weg", number: 42002, default_sphere: null }),

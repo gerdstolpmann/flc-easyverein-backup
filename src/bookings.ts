@@ -38,7 +38,7 @@ const HEADER = [
  *  gesicherten Belege die Dateinamen ohne Endung. */
 export async function save_bookings(key: string, root: string, min_year: number, max_year: number,
                                     data: MasterData, invoice_names: Map<number, string>): Promise<number> {
-    let all = await api_get_list<Booking>(key, `${API}/booking?date_gt=${min_year-1}-12-31&limit=100`);
+    let all = await api_get_list<Booking>(key, `${API}/booking?date__gt=${min_year-1}-12-31&limit=100`);
     // Das Jahr hier noch einmal prüfen, unabhängig vom Filter der API.
     let bookings = all.filter((b) => is_relevant(b) && parseInt(year_from_date(b.date)) >= min_year);
     bookings.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);

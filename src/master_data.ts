@@ -57,7 +57,7 @@ export interface MasterData {
 /** Schreibt Kontenplan.json, Bankkonten.json und Projekte.json. */
 export async function save_master_data(key: string, root: string): Promise<MasterData> {
     let billing_accounts = await api_get_list<BillingAccount>(
-        key, `${API}/billing-account?skr=42&number_gte=10000&number_lte=99999&limit=100`);
+        key, `${API}/billing-account?skr=42&number__gte=10000&number__lte=99999&limit=100`);
     let bank_accounts = await api_get_list<BankAccount>(key, `${API}/bank-account?limit=100`);
     let projects = await api_get_list<BookingProject>(key, `${API}/booking-project?limit=100`);
     let data = { billing_accounts: new Lookup(key, billing_accounts),
