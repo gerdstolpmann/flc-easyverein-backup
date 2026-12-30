@@ -40,7 +40,8 @@ node dist/get-invoices.js /pfad/zu/config.json
 
 Ohne Argument wird `config.json` im aktuellen Verzeichnis gelesen. Gesichert
 werden die Belege ab dem 1. Januar des vorherigen Kalenderjahres, und zwar nach
-`$data/$jahr/`.
+`$data/$jahr/`. Bereits gesicherte Belege werden nicht noch einmal
+heruntergeladen.
 
 Meldungen stehen nur in der Log-Datei. Bei einem fatalen Fehler wird er
 zusätzlich auf stderr ausgegeben und der Exit-Code ist 1, so dass cron eine

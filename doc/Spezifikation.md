@@ -54,19 +54,30 @@ $data/Projekte.json: die hinterlegten Projekte mit:
 ## Belege
 
 $data/$jahr/$nummer.json: Belegdaten für den Beleg $nummer im $jahr
- - Nummer
+ - ID in easyVerein (`id`)
+ - Nummer (`inv_number`)
+ - Belegdatum (`date`)
  - Art (Ausgabe, Umsatz usw) (`kind`)
  - ob hochgeladenes Belegbild (`is_receipt`)
- - Beschreibung
- - Schlusstext
- - Belegzeilen (jeweils mit Titel/Beschreibung/Betrag)
- - Gesamtbetrag (immer Absolutwert)
- - ID der zugeordneten Adresse
+ - Beschreibung (`description`)
+ - Schlusstext (`closing_description`)
+ - Belegzeilen (`invoice_items`, jeweils mit Titel/Beschreibung/Betrag:
+   `title`, `description`, `total_price`)
+ - Gesamtbetrag (`total_price`, immer Absolutwert)
+ - ID der zugeordneten Adresse (`related_address`)
  - Text der zugeordneten Adresse (`receiver`)
+ - bei einem Stornobeleg die ID des stornierten Belegs (`canceled_invoice`)
 
-$data/$jahr/$nummer-Bild.{pdf,jpeg}: das Belegbild (kann ggf. fehlen)
+$data/$jahr/$nummer-Bild.{pdf,jpeg}: das Belegbild (kann ggf. fehlen;
+bei anderen Dateitypen mit entsprechender Endung)
 
-Entwürfe werden nicht gespeichert (`is_draft`). Belege können in easyVerein
+In Dateinamen nicht erlaubte Zeichen der Nummer, z.B. "/", werden durch "_"
+ersetzt. Die Nummer kann vom Lieferanten stammen und ist daher nicht unbedingt
+eindeutig: ist der Dateiname schon durch einen anderen Beleg belegt, wird
+$nummer-$id statt $nummer verwendet.
+
+Entwürfe werden nicht gespeichert (`is_draft`), ebenso Vorlagen, Anträge und
+Angebote (`mode` ist nicht "invoice"). Belege können in easyVerein
 nicht mehr verändert werden, sobald der Entwurfsmodus verlassen wird.
 Daher müssen sie auch nicht noch einmal heruntergeladen werden, wenn sie
 bereits existieren.

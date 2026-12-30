@@ -17,7 +17,6 @@
     "get-invoices": "dist/get-invoices.js"
   },
   "dependencies": {
-    "fast-printf": "^1.6.10",
     "set-cookie-parser": "^3.1.0"
   },
   "devDependencies": {
