@@ -1,9 +1,10 @@
 import { save_addresses } from './addresses';
 import { save_bookings } from './bookings';
-import { read_config, read_token } from './config';
+import { read_config } from './config';
 import { get_invoices, save_new_invoices } from './invoices';
 import { format_error, Logger } from './logger';
 import { save_master_data } from './master_data';
+import { get_current_token } from './token';
 
 /** Führt die Sicherung aus und liefert den Exit-Code. Auf stderr wird nur bei
  *  einem fatalen Fehler etwas ausgegeben, damit cron dann eine E-Mail schickt. */
@@ -16,7 +17,10 @@ export async function run_backup(config_file: string, now: Date = new Date()): P
         let max_year = now.getFullYear();
         let min_year = max_year - 1;
         logger.info(`Sicherung gestartet (ab ${min_year})`);
-        let key = await read_token(config.token);
+        let { token: key, renewed } = await get_current_token(config.token);
+        if (renewed) {
+            logger.info("API-Token erneuert");
+        }
         let docs = await get_invoices(key, min_year);
         let invoices = await save_new_invoices(key, config.data, docs);
         let addresses = await save_addresses(key, config.data, docs);

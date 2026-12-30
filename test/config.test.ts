@@ -2,7 +2,7 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { read_config, read_token } from '../src/config';
+import { read_config } from '../src/config';
 
 let dir: string;
 let file: string;
@@ -33,17 +33,4 @@ test.each([
 ])("ungültige Konfiguration %s", async (text, error) => {
     await fs.writeFile(file, text);
     await expect(read_config(file)).rejects.toThrow(error);
-});
-
-test("Token wird ohne Zeilenende gelesen", async () => {
-    await fs.writeFile(file, "abc123\n");
-    expect(await read_token(file)).toBe("abc123");
-});
-
-test.each(["\n", "geheim\nzwei"])("ungültiges Token erscheint nicht in der Meldung", async (text) => {
-    await fs.writeFile(file, text);
-    let error = await read_token(file).catch((e: Error) => e);
-    expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toMatch(/empty or contains invalid/);
-    expect((error as Error).message).not.toContain("geheim");
 });

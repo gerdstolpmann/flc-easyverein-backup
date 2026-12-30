@@ -862,4 +862,9 @@ Response:
 ```
 {
   "Bearer": "<new token>"
-}```
+}
+```
+
+Laut der allgemeinen Beschreibung in `easyVerein-v3.0.json` ersetzt das neue
+Token das alte sofort. Ist noch keine Erneuerung nötig, liefert der Endpunkt das
+aktuelle Token unverändert zurück.

@@ -52,6 +52,7 @@ test("sichert alle Seiten und bleibt auf stdout/stderr still", async () => {
     let b = invoice("B2", "2026-04-05");
     let image = new Uint8Array([0, 255, 10]);
     let mock = mock_fetch({
+        [BASE + "/refresh-token"]: () => Response.json({ Bearer: "geheim" }),
         [API + "?date__gt=2024-12-31&limit=100"]: () => Response.json({ next: API + "?page=2", results: [a] }),
         [API + "?page=2"]: () => Response.json({ next: null, results: [b] }),
         [BASE + "/billing-account?skr=42&number__gte=10000&number__lte=99999&accounting_plan__isnull=false&limit=100"]: EMPTY,
@@ -108,4 +109,15 @@ test("nicht beschreibbare Log-Datei verdeckt den Fehler nicht", async () => {
     await fs.mkdir(path.join(dir, "log/backup.log"), { recursive: true });
     expect(await run_backup(config, NOW)).toBe(1);
     expect(stderr.mock.calls.flat().join("\n")).toMatch(/abgebrochen: EISDIR[^]*nicht beschreibbar/);
+});
+
+test("ein erneuertes Token wird für alle weiteren Abrufe benutzt", async () => {
+    let mock = mock_fetch({ [BASE + "/refresh-token"]: () => Response.json({ Bearer: "geheim-neu" }) });
+    // die Belege ergeben 404, das neue Token muss trotzdem gespeichert sein
+    expect(await run_backup(config, NOW)).toBe(1);
+    expect(mock.mock.calls[1]![1].headers).toEqual({ Authorization: "Bearer geheim-neu" });
+    expect(await fs.readFile(path.join(dir, "token.txt"), "utf8")).toBe("geheim-neu\n");
+    let log = await read_log();
+    expect(log[1]).toMatch(/ INFO API-Token erneuert$/);
+    expect(log.join()).not.toContain("geheim");
 });
