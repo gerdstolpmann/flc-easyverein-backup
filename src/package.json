@@ -1,0 +1,19 @@
+{
+  "name": "flc-easyverein",
+  "version": "1.0.0",
+  "description": "Backing up data from easyVerein",
+  "license": "ISC",
+  "author": "Gerd Stolpmann",
+  "type": "module",
+  "main": "index.mjs",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "bin": {
+    "get-invoices": "get-invoices.mjs"
+  },
+  "dependencies": {
+    "fast-printf": "^1.6.10",
+    "set-cookie-parser": "^3.1.0"
+  }
+}
