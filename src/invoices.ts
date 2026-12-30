@@ -1,13 +1,13 @@
 // TODO
 // - API-Token automatisch nach 14 Tagen erneuern (get-token-Endpunkt)
 // - Nebendatensätze auch speichern (und ggf. auch löschen):
-//   * Buchung (related_booking)
 //   * Adresse (related_address)
 //   * Anhänge (unklar, wie das geht)
 
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { api_get, api_get_list, id_from_url } from './api';
+import { API, api_get, api_get_list, id_from_url, year_from_date } from './api';
+import { write_file, write_json } from './files';
 
 /** Beleg, wie ihn der invoice-Endpunkt liefert (nur die benutzten Felder). */
 export interface Invoice {
@@ -62,7 +62,7 @@ interface InvoiceFile {
 /** Holt alle Belege ab dem 1. Januar von `min_year`. */
 export async function get_invoices(key: string, min_year: number): Promise<Invoice[]> {
     let date_gt = "" + (min_year-1) + "-12-31";
-    return await api_get_list(key, `https://easyverein.com/api/v3.0/invoice?date__gt=${date_gt}&limit=100`);
+    return await api_get_list(key, `${API}/invoice?date__gt=${date_gt}&limit=100`);
 }
 
 /** Entwürfe, Vorlagen, Anträge, Angebote sowie Belege im Papierkorb werden
@@ -75,49 +75,59 @@ export function is_relevant(doc: Invoice): boolean {
         && doc.delete_after_date == null;
 }
 
-/** Sichert die Belege, die noch nicht vorhanden sind, und liefert deren
- *  Anzahl. */
-export async function save_new_invoices(key: string, root: string, docs: Invoice[]): Promise<number> {
-    let count = 0;
-    for (let doc of docs) {
-        if (is_relevant(doc) && await save_invoice(key, root, doc)) {
-            count++;
-        }
-    }
-    return count;
+export interface SaveResult {
+    /** Anzahl der neu gesicherten Belege */
+    count: number;
+    /** Dateinamen ohne Endung aller gesicherten Belege, nach ID */
+    names: Map<number, string>;
 }
 
-/** Liefert false, wenn der Beleg bereits gesichert ist. */
-async function save_invoice(key: string, root: string, doc: Invoice): Promise<boolean> {
-    let dir = path.join(root, year_from_date(doc.date));
-    let base = await find_free_name(dir, doc);
-    if (base == null) {
-        return false;
+/** Sichert die Belege, die noch nicht vorhanden sind. */
+export async function save_new_invoices(key: string, root: string, docs: Invoice[]): Promise<SaveResult> {
+    let result: SaveResult = { count: 0, names: new Map() };
+    for (let doc of docs) {
+        if (!is_relevant(doc)) {
+            continue;
+        }
+        let dir = path.join(root, year_from_date(doc.date));
+        let { base, exists } = await find_name(dir, doc);
+        if (!exists) {
+            await save_invoice(key, dir, base, doc);
+            result.count++;
+        }
+        result.names.set(doc.id, base);
     }
+    return result;
+}
+
+async function save_invoice(key: string, dir: string, base: string, doc: Invoice): Promise<void> {
     let saved = await get_saved_invoice(key, doc);
     let image = doc.path ? await get_invoice_file(key, doc.path) : null;
-    await fs.mkdir(dir, { recursive: true });
     // Die JSON-Datei kommt zuletzt: existiert sie, ist der Beleg vollständig.
     if (image != null) {
         await write_file(path.join(dir, `${base}-Bild${image.suffix}`), image.body);
     }
-    await write_file(path.join(dir, `${base}.json`), JSON.stringify(saved, null, 2) + "\n");
-    return true;
+    await write_json(path.join(dir, `${base}.json`), saved);
 }
 
-/** Bestimmt den Dateinamen ohne Endung, oder null, wenn der Beleg bereits
- *  gesichert ist. Belegnummern können vom Lieferanten stammen und sind daher
+/** Dateiname ohne Endung, solange die Nummer eindeutig ist. */
+export function invoice_name(doc: Invoice): string {
+    return safe_filename(doc.inv_number ?? "") || String(doc.id);
+}
+
+/** Bestimmt den Dateinamen ohne Endung und ob der Beleg bereits gesichert
+ *  ist. Belegnummern können vom Lieferanten stammen und sind daher
  *  nicht unbedingt eindeutig. Ist der Name schon durch einen anderen Beleg
  *  belegt, wird die ID angehängt. */
-async function find_free_name(dir: string, doc: Invoice): Promise<string | null> {
-    let name = safe_filename(doc.inv_number ?? "") || String(doc.id);
+async function find_name(dir: string, doc: Invoice): Promise<{ base: string, exists: boolean }> {
+    let name = invoice_name(doc);
     for (let base of [name, `${name}-${doc.id}`]) {
         let id = await read_saved_id(path.join(dir, `${base}.json`));
         if (id == null) {
-            return base;
+            return { base, exists: false };
         }
         if (id === doc.id) {
-            return null;
+            return { base, exists: true };
         }
     }
     throw new Error(`no free file name for invoice ${doc.inv_number} (id=${doc.id})`);
@@ -171,7 +181,6 @@ async function get_saved_invoice(key: string, doc: Invoice): Promise<SavedInvoic
 }
 
 async function get_invoice_file(key: string, doc_path: string): Promise<InvoiceFile> {
-    // NB. This requires that a cookie is already set!
     let url = new URL(doc_path.replaceAll("#", "%23")).toString();
     let r = await api_get(key, url);
     let ty = r.headers.get("Content-Type");
@@ -211,20 +220,4 @@ function suffix_from_content_type(ty: string): string {
         break;
     };
     return suffix
-}
-
-function year_from_date(date: string): string {
-    let m = date.match(/^([0-9]{4})-[0-9]{2}-[0-9]{2}$/);
-    if (m == null) {
-        throw new Error("cannot parse date: " + date);
-    };
-    return m[1]!;
-}
-
-/** Schreibt über eine temporäre Datei, damit nach einem Abbruch keine halbe
- *  Datei unter dem endgültigen Namen liegt. */
-async function write_file(filename: string, content: string | Uint8Array): Promise<void> {
-    let tmp = filename + ".tmp";
-    await fs.writeFile(tmp, content);
-    await fs.rename(tmp, filename);
 }

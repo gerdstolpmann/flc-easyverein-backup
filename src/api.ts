@@ -1,6 +1,4 @@
-//import { parseSetCookie } from 'set-cookie-parser';
-
-//let cookies = {};
+export const API = "https://easyverein.com/api/v3.0";
 
 /** Eine Seite einer paginierten API-Antwort. */
 interface Page<T> {
@@ -20,10 +18,6 @@ export async function api_get(key: string, url: string): Promise<Response> {
     for (let attempt = 1; ; attempt++) {
         let r = await fetch(url, { headers });
         if (r.ok) {
-            //let new_cookies = parseSetCookie(r);
-            //for (let c of new_cookies) {
-            //    cookies[c.name] = c;
-            //};
             return r;
         }
         await r.body?.cancel();
@@ -60,4 +54,14 @@ export function id_from_url(url: string): number {
         throw new Error("cannot find ID in URL: " + url);
     }
     return parseInt(m[1]!);
+}
+
+/** Jahr eines Datums mit oder ohne Uhrzeit. Zeitangaben der API sind in
+ *  deutscher Zeit, daher zählt das Jahr, wie es dasteht. */
+export function year_from_date(date: string): string {
+    let m = date.match(/^([0-9]{4})-[0-9]{2}-[0-9]{2}(T|$)/);
+    if (m == null) {
+        throw new Error("cannot parse date: " + date);
+    };
+    return m[1]!;
 }
