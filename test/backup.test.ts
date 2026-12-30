@@ -6,6 +6,8 @@ import { run_backup } from '../src/backup';
 import { make_invoice } from './make_invoice';
 
 const API = "https://easyverein.com/api/v3.0/invoice";
+const BASE = "https://easyverein.com/api/v3.0";
+const EMPTY = () => Response.json({ next: null, results: [] });
 const NOW = new Date(2026, 5, 15);
 
 let dir: string;
@@ -52,6 +54,10 @@ test("sichert alle Seiten und bleibt auf stdout/stderr still", async () => {
     let mock = mock_fetch({
         [API + "?date__gt=2024-12-31&limit=100"]: () => Response.json({ next: API + "?page=2", results: [a] }),
         [API + "?page=2"]: () => Response.json({ next: null, results: [b] }),
+        [BASE + "/billing-account?skr=42&number_gte=10000&number_lte=99999&limit=100"]: EMPTY,
+        [BASE + "/bank-account?limit=100"]: EMPTY,
+        [BASE + "/booking-project?limit=100"]: EMPTY,
+        [BASE + "/booking?date_gt=2024-12-31&limit=100"]: EMPTY,
         "https://easyverein.com/f/A1%231": () =>
             new Response(image, { headers: { "Content-Type": "application/pdf; x=y" } }),
         "https://easyverein.com/f/B2%231": () =>
@@ -65,12 +71,14 @@ test("sichert alle Seiten und bleibt auf stdout/stderr still", async () => {
     expect(JSON.parse(await fs.readFile(path.join(data, "2026/B2.json"), "utf8")).id).toBe(b.id);
     expect(new Uint8Array(await fs.readFile(path.join(data, "2025/A1-Bild.pdf")))).toEqual(image);
     expect(new Uint8Array(await fs.readFile(path.join(data, "2026/B2-Bild.jpeg")))).toEqual(image);
+    expect((await fs.readdir(data)).sort()).toEqual(
+        ["2025", "2026", "Bankkonten.json", "Kontenplan.json", "Projekte.json"]);
     for (let [, init] of mock.mock.calls) {
         expect(init.headers).toEqual({ Authorization: "Bearer geheim" });
     }
     let log = await read_log();
     expect(log).toHaveLength(2);
-    expect(log[1]).toMatch(/^\S+Z INFO Sicherung erfolgreich abgeschlossen: 2 neue Belege$/);
+    expect(log[1]).toMatch(/^\S+Z INFO Sicherung erfolgreich abgeschlossen: 2 neue Belege, 0 Buchungen$/);
     expect(stdout).not.toHaveBeenCalled();
     expect(stderr).not.toHaveBeenCalled();
 });

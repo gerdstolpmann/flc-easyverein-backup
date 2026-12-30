@@ -16,9 +16,6 @@
   "bin": {
     "get-invoices": "dist/get-invoices.js"
   },
-  "dependencies": {
-    "set-cookie-parser": "^3.1.0"
-  },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "^7.1.2",

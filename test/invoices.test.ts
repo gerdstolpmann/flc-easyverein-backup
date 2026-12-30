@@ -45,7 +45,7 @@ test("speichert die Felder der Spezifikation", async () => {
         related_address: API + "/contact-details/556814430",
         canceled_invoice: API + "/invoice/609991578",
     });
-    expect(await save_new_invoices("k", root, [doc])).toBe(1);
+    expect((await save_new_invoices("k", root, [doc])).count).toBe(1);
     expect(await read_json("2026/R-2026-521.json")).toEqual({
         id: 7, inv_number: "R-2026-521", date: "2026-12-25", kind: "cancel", is_receipt: false,
         description: "Text", closing_description: "Schluss", total_price: "90.20",
@@ -64,9 +64,9 @@ test("speichert die Felder der Spezifikation", async () => {
 test("bereits gesicherte Belege werden nicht erneut geladen", async () => {
     responses["https://easyverein.com/f"] = pdf("x");
     let doc = make_invoice({ path: "https://easyverein.com/f" });
-    expect(await save_new_invoices("k", root, [doc])).toBe(1);
+    expect((await save_new_invoices("k", root, [doc])).count).toBe(1);
     mock.mockClear();
-    expect(await save_new_invoices("k", root, [doc])).toBe(0);
+    expect((await save_new_invoices("k", root, [doc])).count).toBe(0);
     expect(mock).not.toHaveBeenCalled();
 });
 
@@ -75,8 +75,8 @@ test("gleiche Nummer bei verschiedenen Belegen", async () => {
     responses["https://easyverein.com/b"] = pdf("b");
     let docs = [make_invoice({ id: 1, path: "https://easyverein.com/a" }),
                 make_invoice({ id: 2, path: "https://easyverein.com/b" })];
-    expect(await save_new_invoices("k", root, docs)).toBe(2);
-    expect(await save_new_invoices("k", root, docs)).toBe(0);
+    expect((await save_new_invoices("k", root, docs)).count).toBe(2);
+    expect((await save_new_invoices("k", root, docs)).count).toBe(0);
     expect((await fs.readdir(path.join(root, "2026"))).sort()).toEqual(
         ["R-1-2-Bild.pdf", "R-1-2.json", "R-1-Bild.pdf", "R-1.json"]);
     expect(await fs.readFile(path.join(root, "2026/R-1-Bild.pdf"), "utf8")).toBe("a");
@@ -90,7 +90,7 @@ test("schlägt das Bild fehl, gilt der Beleg nicht als gesichert", async () => {
         new Response("<html>", { headers: { "Content-Type": "text/html; charset=utf-8" } });
     await expect(save_new_invoices("k", root, [doc])).rejects.toThrow(/HTML page/);
     responses["https://easyverein.com/f"] = pdf("x");
-    expect(await save_new_invoices("k", root, [doc])).toBe(1);
+    expect((await save_new_invoices("k", root, [doc])).count).toBe(1);
 });
 
 test.each([
@@ -129,7 +129,7 @@ test("wartet bei Überschreiten des Rate-Limits", async () => {
     await vi.advanceTimersByTimeAsync(29_000);
     expect(calls).toBe(1);
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(await result).toBe(1);
+    expect((await result).count).toBe(1);
     expect(calls).toBe(2);
 });
 

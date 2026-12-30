@@ -36,20 +36,23 @@ vorherigen Kalenderjahr gesichert. Ältere Daten werden ignoriert.
 ## Allgemeine Daten
 
 $data/Kontenplan.json: der aktuelle Kontenplan mit:
- - Buchungskontonummer
- - Buchungskontoname
- - ob das Konto händisch hinzugefügt worden ist
- - Standard-Sphäre
+ - Buchungskontonummer (`number`)
+ - Buchungskontoname (`name`)
+ - ob das Konto händisch hinzugefügt worden ist (`is_custom`; in der API ist
+   dann `org` gesetzt)
+ - Standard-Sphäre (`default_sphere`)
 
 $data/Bankkonten.json: die hinterlegten Bankkonten mit:
- - Name
- - verbundene Buchungskontonummer
- - Startsaldo
- - ggf. IBAN, wenn mit einem echten Bankkonto gekoppelt
+ - Name (`name`)
+ - verbundene Buchungskontonummer (`billing_account`)
+ - Startsaldo (`startsaldo`)
+ - ggf. IBAN, wenn mit einem echten Bankkonto gekoppelt (`iban`, sonst null)
 
 $data/Projekte.json: die hinterlegten Projekte mit:
- - Name
- - Kurzname
+ - Name (`name`)
+ - Kurzname (`short`)
+
+Diese Dateien werden bei jedem Aufruf neu geschrieben.
 
 ## Belege
 
@@ -86,15 +89,20 @@ bereits existieren.
 
 $data/$jahr/Buchungen.csv: Alle Buchungen die in dieses Jahr Fallen. Die
 Spalten sind:
- - Bankkonto
- - Buchungskonto
+ - Datum
+ - Bankkonto (Name)
+ - Buchungskonto (Nummer)
  - Betrag (kann negativ sein)
  - Projekt-Kurzname
  - Sphärennummer
  - Buchungstext
- - Gegenkonto-Name
- - Transaktionsnummer
- - Liste der zugeordneten Belege
+ - Gegenkonto-Name (`receiver`)
+ - Transaktionsnummer (`billing_id`)
+ - Liste der zugeordneten Belege (Dateinamen ohne Endung, also normalerweise
+   die Nummer; mit Komma getrennt)
+
+Die Datei wird bei jedem Aufruf neu geschrieben, sortiert nach Datum. Format:
+UTF-8 mit BOM, Semikolon als Trennzeichen, Dezimalkomma.
 
 ## Adressen
 

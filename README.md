@@ -39,8 +39,8 @@ node dist/get-invoices.js /pfad/zu/config.json
 ```
 
 Ohne Argument wird `config.json` im aktuellen Verzeichnis gelesen. Gesichert
-werden die Belege ab dem 1. Januar des vorherigen Kalenderjahres, und zwar nach
-`$data/$jahr/`. Bereits gesicherte Belege werden nicht noch einmal
+werden Belege und Buchungen ab dem 1. Januar des vorherigen Kalenderjahres nach
+`$data/$jahr/` sowie Kontenplan, Bankkonten und Projekte nach `$data/`. Bereits gesicherte Belege werden nicht noch einmal
 heruntergeladen.
 
 Meldungen stehen nur in der Log-Datei. Bei einem fatalen Fehler wird er
