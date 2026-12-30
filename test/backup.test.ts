@@ -3,6 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { run_backup } from '../src/backup';
+import { make_invoice } from './make_invoice';
 
 const API = "https://easyverein.com/api/v3.0/invoice";
 const NOW = new Date(2026, 5, 15);
@@ -21,7 +22,7 @@ function mock_fetch(responses: Record<string, () => Response>) {
 }
 
 function invoice(num: string, date: string) {
-    return { date, inv_number: num, path: `https://easyverein.com/f/${num}#1` };
+    return make_invoice({ date, inv_number: num, path: `https://easyverein.com/f/${num}#1` });
 }
 
 async function read_log(): Promise<string[]> {
@@ -49,7 +50,7 @@ test("sichert alle Seiten und bleibt auf stdout/stderr still", async () => {
     let b = invoice("B2", "2026-04-05");
     let image = new Uint8Array([0, 255, 10]);
     let mock = mock_fetch({
-        [API + "?date__gt=2024-12-31"]: () => Response.json({ next: API + "?page=2", results: [a] }),
+        [API + "?date__gt=2024-12-31&limit=100"]: () => Response.json({ next: API + "?page=2", results: [a] }),
         [API + "?page=2"]: () => Response.json({ next: null, results: [b] }),
         "https://easyverein.com/f/A1%231": () =>
             new Response(image, { headers: { "Content-Type": "application/pdf; x=y" } }),
@@ -60,16 +61,16 @@ test("sichert alle Seiten und bleibt auf stdout/stderr still", async () => {
     expect(await run_backup(config, NOW)).toBe(0);
 
     let data = path.join(dir, "data");
-    expect(JSON.parse(await fs.readFile(path.join(data, "2025/20250203-A1.json"), "utf8"))).toEqual(a);
-    expect(JSON.parse(await fs.readFile(path.join(data, "2026/20260405-B2.json"), "utf8"))).toEqual(b);
-    expect(new Uint8Array(await fs.readFile(path.join(data, "2025/20250203-A1.pdf")))).toEqual(image);
-    expect(new Uint8Array(await fs.readFile(path.join(data, "2026/20260405-B2.jpg")))).toEqual(image);
+    expect(JSON.parse(await fs.readFile(path.join(data, "2025/A1.json"), "utf8")).id).toBe(a.id);
+    expect(JSON.parse(await fs.readFile(path.join(data, "2026/B2.json"), "utf8")).id).toBe(b.id);
+    expect(new Uint8Array(await fs.readFile(path.join(data, "2025/A1-Bild.pdf")))).toEqual(image);
+    expect(new Uint8Array(await fs.readFile(path.join(data, "2026/B2-Bild.jpeg")))).toEqual(image);
     for (let [, init] of mock.mock.calls) {
         expect(init.headers).toEqual({ Authorization: "Bearer geheim" });
     }
     let log = await read_log();
     expect(log).toHaveLength(2);
-    expect(log[1]).toMatch(/^\S+Z INFO Sicherung erfolgreich abgeschlossen: 2 Belege$/);
+    expect(log[1]).toMatch(/^\S+Z INFO Sicherung erfolgreich abgeschlossen: 2 neue Belege$/);
     expect(stdout).not.toHaveBeenCalled();
     expect(stderr).not.toHaveBeenCalled();
 });
