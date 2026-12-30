@@ -78,7 +78,7 @@ test("sichert alle Seiten und bleibt auf stdout/stderr still", async () => {
     }
     let log = await read_log();
     expect(log).toHaveLength(2);
-    expect(log[1]).toMatch(/^\S+Z INFO Sicherung erfolgreich abgeschlossen: 2 neue Belege, 0 Buchungen$/);
+    expect(log[1]).toMatch(/^\S+Z INFO Sicherung erfolgreich abgeschlossen: 2 neue Belege, 0 Adressen, 0 Buchungen$/);
     expect(stdout).not.toHaveBeenCalled();
     expect(stderr).not.toHaveBeenCalled();
 });

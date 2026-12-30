@@ -108,7 +108,12 @@ UTF-8 mit BOM, Semikolon als Trennzeichen, Dezimalkomma.
 
 ## Adressen
 
-$data/Adressen/$id.json: alle Adressangaben zu dieser ID
+$data/Adressen/$id.json: alle Adressangaben zu dieser ID, so wie die API sie
+liefert (`contact-details`)
+
+Gesichert werden nur Adressen, die einem gesicherten Beleg zugeordnet sind. Die
+Dateien werden bei jedem Aufruf neu geschrieben. Ist eine Adresse in easyVerein
+gelöscht, bleibt die zuletzt gesicherte Datei erhalten.
 
 ## Was nicht gesichert wird
 
