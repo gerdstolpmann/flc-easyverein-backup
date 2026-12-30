@@ -35,7 +35,9 @@ vorherigen Kalenderjahr gesichert. Ältere Daten werden ignoriert.
 
 ## Allgemeine Daten
 
-$data/Kontenplan.json: der aktuelle Kontenplan mit:
+$data/Kontenplan.json: der aktuelle Kontenplan. Enthalten sind nur Konten, die
+in einem Kontenplan aktiviert sind (`accounting_plans` ist nicht leer), nicht
+alle Konten des Kontenrahmens. Felder:
  - Buchungskontonummer (`number`)
  - Buchungskontoname (`name`)
  - ob das Konto händisch hinzugefügt worden ist (`is_custom`; in der API ist

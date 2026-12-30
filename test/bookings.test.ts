@@ -7,6 +7,7 @@ import { save_master_data } from '../src/master_data';
 import { make_invoice } from './make_invoice';
 
 const API = "https://easyverein.com/api/v3.0";
+const PLAN = API + "/accounting-plan/1";
 const BOOKINGS = API + "/booking?date__gt=2024-12-31&limit=100";
 
 let root: string;
@@ -29,10 +30,11 @@ function booking(fields: Partial<Booking>): Booking {
 beforeEach(async () => {
     root = await fs.mkdtemp(path.join(os.tmpdir(), "easyverein-"));
     responses = {
-        [API + "/billing-account?skr=42&number__gte=10000&number__lte=99999&limit=100"]: list(
-            { id: 21, org: API + "/organization/1", delete_after_date: null, name: "Eigenes", number: 42001, default_sphere: 4 },
-            { id: 20, org: null, delete_after_date: null, name: "Erlöse", number: 42000, default_sphere: null },
-            { id: 22, org: API + "/organization/1", delete_after_date: "2027-01-01", name: "Weg", number: 42002, default_sphere: null }),
+        [API + "/billing-account?skr=42&number__gte=10000&number__lte=99999&accounting_plan__isnull=false&limit=100"]: list(
+            { id: 21, org: API + "/organization/1", delete_after_date: null, name: "Eigenes", number: 42001, default_sphere: 4, accounting_plans: [PLAN] },
+            { id: 20, org: null, delete_after_date: null, name: "Erlöse", number: 42000, default_sphere: null, accounting_plans: [PLAN] },
+            { id: 23, org: null, delete_after_date: null, name: "Nicht aktiviert", number: 42003, default_sphere: null, accounting_plans: [] },
+            { id: 22, org: API + "/organization/1", delete_after_date: "2027-01-01", name: "Weg", number: 42002, default_sphere: null, accounting_plans: [PLAN] }),
         [API + "/bank-account?limit=100"]: list(
             { id: 10, delete_after_date: null, name: "Giro", billing_account: API + "/billing-account/99", startsaldo: "5.00", iban: "DE1" },
             { id: 11, delete_after_date: null, name: "Bar", billing_account: null, startsaldo: "0.00", iban: "" }),

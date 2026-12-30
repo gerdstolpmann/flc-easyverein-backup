@@ -9,6 +9,8 @@ export interface BillingAccount {
     delete_after_date: string | null;
     name: string;
     number: number;
+    /** Kontenpläne, in denen das Konto aktiviert ist */
+    accounting_plans: unknown[];
     default_sphere: number | null;
 }
 
@@ -56,8 +58,9 @@ export interface MasterData {
 
 /** Schreibt Kontenplan.json, Bankkonten.json und Projekte.json. */
 export async function save_master_data(key: string, root: string): Promise<MasterData> {
+    // Der Filter spart nur Abrufe; unten wird accounting_plans noch einmal geprüft.
     let billing_accounts = await api_get_list<BillingAccount>(
-        key, `${API}/billing-account?skr=42&number__gte=10000&number__lte=99999&limit=100`);
+        key, `${API}/billing-account?skr=42&number__gte=10000&number__lte=99999&accounting_plan__isnull=false&limit=100`);
     let bank_accounts = await api_get_list<BankAccount>(key, `${API}/bank-account?limit=100`);
     let projects = await api_get_list<BookingProject>(key, `${API}/booking-project?limit=100`);
     let data = { billing_accounts: new Lookup(key, billing_accounts),
@@ -66,7 +69,7 @@ export async function save_master_data(key: string, root: string): Promise<Maste
                };
 
     await write_json(path.join(root, "Kontenplan.json"),
-        billing_accounts.filter(is_not_deleted)
+        billing_accounts.filter((a) => is_not_deleted(a) && a.accounting_plans.length > 0)
             .sort((a, b) => a.number - b.number || a.id - b.id)
             .map((a) => ({ number: a.number,
                            name: a.name,

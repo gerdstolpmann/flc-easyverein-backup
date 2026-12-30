@@ -54,7 +54,7 @@ test("sichert alle Seiten und bleibt auf stdout/stderr still", async () => {
     let mock = mock_fetch({
         [API + "?date__gt=2024-12-31&limit=100"]: () => Response.json({ next: API + "?page=2", results: [a] }),
         [API + "?page=2"]: () => Response.json({ next: null, results: [b] }),
-        [BASE + "/billing-account?skr=42&number__gte=10000&number__lte=99999&limit=100"]: EMPTY,
+        [BASE + "/billing-account?skr=42&number__gte=10000&number__lte=99999&accounting_plan__isnull=false&limit=100"]: EMPTY,
         [BASE + "/bank-account?limit=100"]: EMPTY,
         [BASE + "/booking-project?limit=100"]: EMPTY,
         [BASE + "/booking?date__gt=2024-12-31&limit=100"]: EMPTY,
