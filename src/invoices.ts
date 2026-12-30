@@ -1,6 +1,6 @@
 // TODO
-// - Nebendatensätze auch speichern (und ggf. auch löschen):
-//   * Anhänge (unklar, wie das geht)
+// - zusätzliche Anhänge speichern, sobald die API das ermöglicht
+//   (siehe "Was nicht gesichert wird" in doc/Spezifikation.md)
 
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';

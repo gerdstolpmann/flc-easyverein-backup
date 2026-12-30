@@ -124,5 +124,8 @@ Es wird nicht gesichert:
  - Belege, die noch Entwürfe sind
  - Belege und Buchungen im Papierkorb
  - Belegbilder von gelöschten Belegen
+ - zusätzliche Anhänge von Belegen, die man in der Web-Oberfläche hochladen
+   kann: die API v3.0 dokumentiert keinen Zugriff darauf. Sie liefert pro Beleg
+   nur eine Datei (`path`), das Belegbild.
 
  
