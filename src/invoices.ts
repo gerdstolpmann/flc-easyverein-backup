@@ -1,7 +1,6 @@
 // TODO
 // - API-Token automatisch nach 14 Tagen erneuern (get-token-Endpunkt)
 // - Nebendatensätze auch speichern (und ggf. auch löschen):
-//   * Adresse (related_address)
 //   * Anhänge (unklar, wie das geht)
 
 import * as fs from 'node:fs/promises';

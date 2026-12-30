@@ -55,8 +55,8 @@ Pfad: /api/v3.0/billing-account
 
 Einfaches GET mit Query-Parametern:
  - "skr": Name des Kontenrahmens, z.B. "skr=42"
- - "number_gte": minimale Nummer des Buchungskontos, z.B. "number_gte=42000"
- - "number_lte": maximale Nummer des Buchungskontos, z.B. "number_lte=42999"
+ - "number__gte": minimale Nummer des Buchungskontos, z.B. "number__gte=42000"
+ - "number__lte": maximale Nummer des Buchungskontos, z.B. "number__lte=42999"
 
 Beispiel-Antwort:
 ```
@@ -85,7 +85,7 @@ Beispiel-Antwort:
 ```
 
 Die Seite "Buchungen" holt alle SKR-42-Konten mit
-`skr=42&number_gte=10000&number_lte=99999&limit=100` und folgt dem Link
+`skr=42&number__gte=10000&number__lte=99999&limit=100` und folgt dem Link
 `next` bis zur letzten Seite.
 
 ### `booking-project`-Endpunkt
@@ -124,8 +124,8 @@ Beispiel-Antwort:
 Pfad: /api/v3.0/booking
 
 GET mit Parametern:
- - `date_gt`: Datum großer oder gleich
- - `date_lt`: Datum kleiner oder gleich
+ - `date__gt`: Datum großer oder gleich
+ - `date__lt`: Datum kleiner oder gleich
  - und andere
 
 Beispiel-Antwort:
@@ -669,7 +669,7 @@ Hier eine der Belegzeilen (GET von https://easyverein.com/api/v3.0/invoice-item/
 }
 ```
 
-### `contect-details`-Endpunkt
+### `contact-details`-Endpunkt
 
 Beispieldaten von `GET https://easyverein.com/api/v3.0/contact-details`:
 

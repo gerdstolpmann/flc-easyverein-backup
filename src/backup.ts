@@ -1,3 +1,4 @@
+import { save_addresses } from './addresses';
 import { save_bookings } from './bookings';
 import { read_config, read_token } from './config';
 import { get_invoices, save_new_invoices } from './invoices';
@@ -18,9 +19,14 @@ export async function run_backup(config_file: string, now: Date = new Date()): P
         let key = await read_token(config.token);
         let docs = await get_invoices(key, min_year);
         let invoices = await save_new_invoices(key, config.data, docs);
+        let addresses = await save_addresses(key, config.data, docs);
+        if (addresses.missing.length > 0) {
+            logger.info(`Adressen in easyVerein nicht gefunden: ${addresses.missing.join(", ")}`);
+        }
         let master_data = await save_master_data(key, config.data);
         let bookings = await save_bookings(key, config.data, min_year, max_year, master_data, invoices.names);
-        logger.info(`Sicherung erfolgreich abgeschlossen: ${invoices.count} neue Belege, ${bookings} Buchungen`);
+        logger.info(`Sicherung erfolgreich abgeschlossen: ${invoices.count} neue Belege, `
+            + `${addresses.count} Adressen, ${bookings} Buchungen`);
         return 0;
     } catch (e) {
         let message = `Sicherung abgebrochen: ${format_error(e)}`;
